@@ -570,7 +570,7 @@ fun ProfileElioDarkPreview() {
 fun ProfileFullstackUnavailablePreview() {
     ProfilDeveloppeurTheme(darkTheme = false) {
         ProfileScreen(
-            profile = sampleProfile(),
+            profile = sampleProfileFullstack(),
             onContactClick = {},
             onPortfolioClick = {},
             onAvailabilityClick = {}
