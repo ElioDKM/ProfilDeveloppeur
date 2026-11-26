@@ -31,6 +31,17 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.res.painterResource
+import androidx.compose.foundation.layout.height
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.ui.graphics.vector.ImageVector
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -144,6 +155,8 @@ fun ProfileScreen(
             name = profile.name,
             role = profile.role,
             description = profile.description,
+            email = profile.email,
+            location = profile.location,
             skills = profile.skills,
             isAvailable = profile.isAvailable,
             onContactClick = { /* Plus tard : ouvrir un écran de contact */ },
@@ -162,6 +175,8 @@ fun ProfileCard(
     name: String,
     role: String,
     description: String,
+    email: String,
+    location: String,
     skills: List<String>,
     isAvailable: Boolean,
     onContactClick: () -> Unit,
@@ -188,6 +203,12 @@ fun ProfileCard(
             )
             SkillList(
                 skills = skills,
+                modifier = Modifier.padding(bottom = 12.dp)
+            )
+            ContactSection(
+                email = email,
+                location = location,
+                isAvailable = isAvailable,
                 modifier = Modifier.padding(bottom = 12.dp)
             )
             AvailabilityInfo(
@@ -304,6 +325,79 @@ fun AvailabilityInfo(
             .semantics { contentDescription = "Voir la disponibilité : $label" }
     ) {
         Text(text = label, modifier = Modifier.padding(12.dp))
+    }
+}
+
+// Champ d'information en lecture seule, réutilisable (email, ville, dispo...)
+@Composable
+fun ContactInfoField(
+    label: String,
+    value: String,
+    icon: ImageVector,
+    modifier: Modifier = Modifier
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = {},
+        readOnly = true,
+        label = { Text(text = label) },
+        leadingIcon = {
+            Icon(imageVector = icon, contentDescription = null)
+        },
+        modifier = modifier.fillMaxWidth()
+    )
+}
+
+// Zone contact regroupée dans une Card
+@Composable
+fun ContactSection(
+    email: String,
+    location: String,
+    isAvailable: Boolean,
+    modifier: Modifier = Modifier
+) {
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.medium,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface
+        )
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            // Titre de section : icône + texte sur la même ligne
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = Icons.Default.Person,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = "Contact",
+                    style = MaterialTheme.typography.titleMedium
+                )
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            ContactInfoField(
+                label = "Email",
+                value = email,
+                icon = Icons.Default.Email
+            )
+            ContactInfoField(
+                label = "Localisation",
+                value = location,
+                icon = Icons.Default.LocationOn,
+                modifier = Modifier.padding(top = 8.dp)
+            )
+            ContactInfoField(
+                label = "Disponibilité",
+                value = if (isAvailable) "Disponible pour un stage" else "Non disponible",
+                icon = Icons.Default.DateRange,
+                modifier = Modifier.padding(top = 8.dp)
+            )
+        }
     }
 }
 
