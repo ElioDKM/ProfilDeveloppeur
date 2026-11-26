@@ -10,12 +10,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -127,19 +127,24 @@ fun ProfileScreen(
     profile: DeveloperProfile,
     modifier: Modifier = Modifier
 ) {
-    ProfileCard(
-        name = profile.name,
-        role = profile.role,
-        description = profile.description,
-        skills = profile.skills,
-        isAvailable = profile.isAvailable,
-        onContactClick = { /* Plus tard : ouvrir un écran de contact */ },
-        onAvailabilityClick = { /* Plus tard : afficher les détails */ },
-        // padding externe
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(24.dp)
-    )
+    Surface(
+        modifier = modifier.fillMaxSize(),
+        color = MaterialTheme.colorScheme.background
+    ) {
+        ProfileCard(
+            name = profile.name,
+            role = profile.role,
+            description = profile.description,
+            skills = profile.skills,
+            isAvailable = profile.isAvailable,
+            onContactClick = { /* Plus tard : ouvrir un écran de contact */ },
+            onAvailabilityClick = { /* Plus tard : afficher les détails */ },
+            // padding externe
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(24.dp)
+        )
+    }
 }
 
 // La fiche
@@ -154,7 +159,12 @@ fun ProfileCard(
     onAvailabilityClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Surface(color = Color.LightGray, modifier = modifier) {
+    Surface(
+        modifier = modifier,
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        shape = MaterialTheme.shapes.large
+    ) {
         // padding interne
         Column(modifier = Modifier.padding(16.dp)) {
             ProfileHeader(
@@ -217,7 +227,9 @@ fun AvailabilityInfo(
 ) {
     val label = if (isAvailable) "Disponible pour un stage" else "Non disponible"
     Surface(
-        color = Color.White,
+        color = MaterialTheme.colorScheme.primaryContainer,
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        shape = MaterialTheme.shapes.medium,
         modifier = modifier
             .fillMaxWidth()
             .clickable(role = Role.Button, onClick = onClick)
@@ -236,18 +248,26 @@ fun ContactButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifi
 }
 
 // les previews
-@Preview(showBackground = true)
+@Preview(showBackground = true, name = "Profil Elio - Clair")
 @Composable
-fun ProfileElioPreview() {
-    ProfilDeveloppeurTheme {
+fun ProfileElioLightPreview() {
+    ProfilDeveloppeurTheme(darkTheme = false) {
         ProfileScreen(profile = sampleProfile())
     }
 }
 
-@Preview(showBackground = true)
+@Preview(showBackground = true, name = "Profil Elio - Sombre")
+@Composable
+fun ProfileElioDarkPreview() {
+    ProfilDeveloppeurTheme(darkTheme = true) {
+        ProfileScreen(profile = sampleProfile())
+    }
+}
+
+@Preview(showBackground = true, name = "Profil Sarah - Non disponible")
 @Composable
 fun ProfileFullstackUnavailablePreview() {
-    ProfilDeveloppeurTheme {
+    ProfilDeveloppeurTheme(darkTheme = false) {
         ProfileScreen(profile = sampleProfileFullstack())
     }
 }
