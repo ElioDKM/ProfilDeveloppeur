@@ -22,6 +22,15 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.profildeveloppeur.ui.theme.ProfilDeveloppeurTheme
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.res.painterResource
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -170,7 +179,8 @@ fun ProfileCard(
             ProfileHeader(
                 name = name,
                 role = role,
-                modifier = Modifier.padding(bottom = 8.dp)
+                isAvailable = isAvailable,
+                modifier = Modifier.padding(bottom = 16.dp)
             )
             Text(
                 text = description,
@@ -195,10 +205,68 @@ fun ProfileCard(
 }
 
 @Composable
-fun ProfileHeader(name: String, role: String, modifier: Modifier = Modifier) {
-    Column(modifier = modifier) {
-        Text(text = name)
-        Text(text = role)
+fun ProfileHeader(
+    name: String,
+    role: String,
+    isAvailable: Boolean,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        ProfileAvatar(name = name, isAvailable = isAvailable)
+
+        Spacer(modifier = Modifier.width(16.dp))
+
+        Column {
+            Text(
+                text = name,
+                style = MaterialTheme.typography.headlineMedium,
+                color = MaterialTheme.colorScheme.primary
+            )
+            Text(
+                text = role,
+                style = MaterialTheme.typography.titleMedium
+            )
+        }
+    }
+}
+
+// avatar rond + badge superposé en bas à droite
+@Composable
+fun ProfileAvatar(
+    name: String,
+    isAvailable: Boolean,
+    modifier: Modifier = Modifier
+) {
+    Box(modifier = modifier) {
+        Surface(
+            modifier = Modifier.size(88.dp),
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.primaryContainer
+        ) {
+            Image(
+                painter = painterResource(id = R.drawable.ic_launcher_foreground),
+                contentDescription = "Photo de profil de $name"
+            )
+        }
+
+        // seulement si le profil est disponible
+        if (isAvailable) {
+            Surface(
+                modifier = Modifier.align(Alignment.BottomEnd),
+                shape = MaterialTheme.shapes.small,
+                color = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary
+            ) {
+                Text(
+                    text = "Dispo",
+                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                    style = MaterialTheme.typography.labelLarge
+                )
+            }
+        }
     }
 }
 
