@@ -42,6 +42,9 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -291,20 +294,45 @@ fun ProfileAvatar(
     }
 }
 
-// compétences : réutilise SkillItem pour chaque compétence
+// Compétences : titre + liste horizontale
 @Composable
-fun SkillList(skills: List<String>, modifier: Modifier = Modifier) {
+fun SkillList(
+    skills: List<String>,
+    modifier: Modifier = Modifier
+) {
     Column(modifier = modifier) {
-        Text(text = "Compétences :")
-        skills.forEach { skill ->
-            SkillItem(skill = skill, modifier = Modifier.padding(start = 8.dp))
+        Text(
+            text = "Compétences",
+            style = MaterialTheme.typography.titleMedium
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        LazyRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            items(skills) { skill ->
+                SkillChip(skill = skill)
+            }
         }
     }
 }
 
 @Composable
-fun SkillItem(skill: String, modifier: Modifier = Modifier) {
-    Text(text = "• $skill", modifier = modifier)
+fun SkillChip(
+    skill: String,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier,
+        shape = MaterialTheme.shapes.extraLarge,
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+    ) {
+        Text(
+            text = skill,
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+            style = MaterialTheme.typography.labelLarge
+        )
+    }
 }
 
 // Zone cliquable
