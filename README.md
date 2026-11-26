@@ -9,25 +9,25 @@ L'interface utilise un thème Material 3 personnalisé, avec un rendu clair et u
 
 ## Composants Compose utilisés
 
-| Composant | Utilisation |
-|---|---|
-| `Text` | Nom, rôle, description, titres de section, informations des projets |
-| `Button` | Boutons « Contacter » et « Portfolio » (`ActionButton`) |
-| `Icon` | Icônes des champs contact, du titre « Contact » et des boutons |
-| `Image` | Avatar du profil (`ProfileAvatar`) |
-| `Card` | Zone contact (`ContactSection`) et cartes projet (`ProjectCard`) |
-| `OutlinedTextField` (lecture seule) | Email, localisation et disponibilité (`ContactInfoField`) |
-| `Surface` | Carte de présentation, avatar rond, badge, compétences (`SkillChip`), zone de disponibilité |
+| Composant                           | Utilisation                                                                                 |
+|-------------------------------------|---------------------------------------------------------------------------------------------|
+| `Text`                              | Nom, rôle, description, titres de section, informations des projets                         |
+| `Button`                            | Boutons « Contacter » et « Portfolio » (`ActionButton`)                                     |
+| `Icon`                              | Icônes des champs contact, du titre « Contact » et des boutons                              |
+| `Image`                             | Avatar du profil (`ProfileAvatar`)                                                          |
+| `Card`                              | Zone contact (`ContactSection`) et cartes projet (`ProjectCard`)                            |
+| `OutlinedTextField` (lecture seule) | Email, localisation et disponibilité (`ContactInfoField`)                                   |
+| `Surface`                           | Carte de présentation, avatar rond, badge, compétences (`SkillChip`), zone de disponibilité |
 
 ## Layouts utilisés
 
-| Layout | Utilisation |
-|---|---|
-| `Column` | Organisation verticale du contenu des cartes |
-| `Row` | Avatar + nom/rôle dans l'en-tête, icône + titre « Contact », les deux boutons d'action côte à côte (avec `weight(1f)`) |
-| `Box` | Badge « Dispo » superposé en bas à droite de l'avatar (`Modifier.align(Alignment.BottomEnd)`) |
-| `Spacer` | Espaces entre l'avatar et le texte, entre l'icône et le texte des boutons, entre les sections |
-| `Surface` | Zones visuelles qui utilisent les couleurs et les formes du thème |
+| Layout    | Utilisation                                                                                                            |
+|-----------|------------------------------------------------------------------------------------------------------------------------|
+| `Column`  | Organisation verticale du contenu des cartes                                                                           |
+| `Row`     | Avatar + nom/rôle dans l'en-tête, icône + titre « Contact », les deux boutons d'action côte à côte (avec `weight(1f)`) |
+| `Box`     | Badge « Dispo » superposé en bas à droite de l'avatar (`Modifier.align(Alignment.BottomEnd)`)                          |
+| `Spacer`  | Espaces entre l'avatar et le texte, entre l'icône et le texte des boutons, entre les sections                          |
+| `Surface` | Zones visuelles qui utilisent les couleurs et les formes du thème                                                      |
 
 ## Listes avec LazyColumn et LazyRow
 

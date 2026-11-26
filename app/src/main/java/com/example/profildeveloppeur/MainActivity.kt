@@ -384,7 +384,7 @@ fun AvailabilityInfo(
     }
 }
 
-// Champ d'information en lecture seule, réutilisable (email, ville, dispo...)
+// Champ d'information en lecture seule, réutilisable (email, ville, disponibilité...)
 @Composable
 fun ContactInfoField(
     label: String,
