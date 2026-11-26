@@ -45,6 +45,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.lazy.LazyColumn
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -144,45 +147,74 @@ fun sampleProfileFullstack(): DeveloperProfile {
     )
 }
 
-// Écran principal : reçoit le profil en paramètre
+// Écran principal : une seule LazyColumn qui fait défiler toutes les sections
 @Composable
 fun ProfileScreen(
     profile: DeveloperProfile,
     modifier: Modifier = Modifier
 ) {
-    Surface(
-        modifier = modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.background
+    LazyColumn(
+        modifier = modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background),
+        // padding externe : éloigne tout le contenu des bords de l'écran
+        contentPadding = PaddingValues(24.dp),
+        // espace régulier entre chaque section
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        ProfileCard(
-            name = profile.name,
-            role = profile.role,
-            description = profile.description,
-            email = profile.email,
-            location = profile.location,
-            skills = profile.skills,
-            isAvailable = profile.isAvailable,
-            onContactClick = { /* Plus tard : ouvrir un écran de contact */ },
-            onAvailabilityClick = { /* Plus tard : afficher les détails */ },
-            // padding externe
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(24.dp)
-        )
+        item {
+            ProfileCard(
+                name = profile.name,
+                role = profile.role,
+                description = profile.description,
+                skills = profile.skills,
+                isAvailable = profile.isAvailable,
+                onAvailabilityClick = { /* Plus tard : afficher les détails */ },
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+
+        item {
+            ContactSection(
+                email = profile.email,
+                location = profile.location,
+                isAvailable = profile.isAvailable
+            )
+        }
+
+        item {
+            Text(
+                text = "Projets",
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onBackground
+            )
+        }
+
+        items(
+            items = profile.projects,
+            key = { project -> project.id }
+        ) { project ->
+            ProjectCard(project = project)
+        }
+
+        item {
+            ContactButton(
+                text = "Contacter",
+                onClick = { /* Plus tard : ouvrir un écran de contact */ },
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
     }
 }
 
-// La fiche
+// Carte de présentation : en-tête, description, compétences, disponibilité
 @Composable
 fun ProfileCard(
     name: String,
     role: String,
     description: String,
-    email: String,
-    location: String,
     skills: List<String>,
     isAvailable: Boolean,
-    onContactClick: () -> Unit,
     onAvailabilityClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -202,32 +234,20 @@ fun ProfileCard(
             )
             Text(
                 text = description,
-                modifier = Modifier.padding(bottom = 12.dp)
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(bottom = 16.dp)
             )
             SkillList(
                 skills = skills,
-                modifier = Modifier.padding(bottom = 12.dp)
-            )
-            ContactSection(
-                email = email,
-                location = location,
-                isAvailable = isAvailable,
-                modifier = Modifier.padding(bottom = 12.dp)
+                modifier = Modifier.padding(bottom = 16.dp)
             )
             AvailabilityInfo(
                 isAvailable = isAvailable,
-                onClick = onAvailabilityClick,
-                modifier = Modifier.padding(bottom = 12.dp)
-            )
-            ContactButton(
-                text = "Contacter",
-                onClick = onContactClick,
-                modifier = Modifier.fillMaxWidth()
+                onClick = onAvailabilityClick
             )
         }
     }
 }
-
 @Composable
 fun ProfileHeader(
     name: String,
@@ -423,6 +443,40 @@ fun ContactSection(
                 label = "Disponibilité",
                 value = if (isAvailable) "Disponible pour un stage" else "Non disponible",
                 icon = Icons.Default.DateRange,
+                modifier = Modifier.padding(top = 8.dp)
+            )
+        }
+    }
+}
+
+// Carte réutilisable affichée pour chaque projet de la liste
+@Composable
+fun ProjectCard(
+    project: ProjectUi,
+    modifier: Modifier = Modifier
+) {
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.medium,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(
+                text = project.title,
+                style = MaterialTheme.typography.titleMedium
+            )
+            Text(
+                text = project.description,
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(top = 4.dp)
+            )
+            Text(
+                text = project.technologies,
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.padding(top = 8.dp)
             )
         }
