@@ -30,22 +30,109 @@ class MainActivity : ComponentActivity() {
         setContent {
             ProfilDeveloppeurTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    ProfileScreen(modifier = Modifier.padding(innerPadding))
+                    ProfileScreen(
+                        profile = sampleProfile(),
+                        modifier = Modifier.padding(innerPadding)
+                    )
                 }
             }
         }
     }
 }
 
-// Écran principal
-@Composable
-fun ProfileScreen(modifier: Modifier = Modifier) {
-    ProfileCard(
+// DONNÉES LOCALES
+
+data class ProjectUi(
+    val id: Int,
+    val title: String,
+    val description: String,
+    val technologies: String
+)
+
+// Toutes les informations du profil
+data class DeveloperProfile(
+    val name: String,
+    val role: String,
+    val description: String,
+    val email: String,
+    val location: String,
+    val isAvailable: Boolean,
+    val skills: List<String>,
+    val projects: List<ProjectUi>
+)
+
+// profil 1
+fun sampleProfile(): DeveloperProfile {
+    return DeveloperProfile(
         name = "Elio Dikoume",
         role = "Développeur fullstack junior",
-        description = "Étudiant passionné par le dev, je découvre Jetpack Compose.",
-        skills = listOf("Kotlin", "Jetpack Compose", "Git"),
+        description = "Étudiant passionné par le développement, je découvre Jetpack Compose.",
+        email = "elio.dikoume@email.com",
+        location = "Paris, France",
         isAvailable = true,
+        skills = listOf("Kotlin", "Jetpack Compose", "Git", "JavaScript", "SQL"),
+        projects = listOf(
+            ProjectUi(
+                id = 1,
+                title = "Product Explorer",
+                description = "Application Android de catalogue produits.",
+                technologies = "Kotlin · Jetpack Compose · Material 3"
+            ),
+            ProjectUi(
+                id = 2,
+                title = "Profil développeur",
+                description = "Fiche de présentation développeur en Compose.",
+                technologies = "Kotlin · Jetpack Compose"
+            ),
+            ProjectUi(
+                id = 3,
+                title = "Site portfolio",
+                description = "Site personnel présentant mes projets.",
+                technologies = "HTML · CSS · JavaScript"
+            )
+        )
+    )
+}
+
+// profil 2
+fun sampleProfileFullstack(): DeveloperProfile {
+    return DeveloperProfile(
+        name = "Sarah Dupont",
+        role = "Développeuse full-stack",
+        description = "5 ans d'expérience sur des applications web et mobiles.",
+        email = "sarah.dupont@email.com",
+        location = "Lyon, France",
+        isAvailable = false,
+        skills = listOf("React", "Node.js", "PostgreSQL", "Docker"),
+        projects = listOf(
+            ProjectUi(
+                id = 1,
+                title = "Plateforme e-commerce",
+                description = "Boutique en ligne avec paiement et back-office.",
+                technologies = "React · Node.js · PostgreSQL"
+            ),
+            ProjectUi(
+                id = 2,
+                title = "API de réservation",
+                description = "API REST pour la gestion de rendez-vous.",
+                technologies = "Node.js · Docker"
+            )
+        )
+    )
+}
+
+// Écran principal : reçoit le profil en paramètre
+@Composable
+fun ProfileScreen(
+    profile: DeveloperProfile,
+    modifier: Modifier = Modifier
+) {
+    ProfileCard(
+        name = profile.name,
+        role = profile.role,
+        description = profile.description,
+        skills = profile.skills,
+        isAvailable = profile.isAvailable,
         onContactClick = { /* Plus tard : ouvrir un écran de contact */ },
         onAvailabilityClick = { /* Plus tard : afficher les détails */ },
         // padding externe
@@ -151,9 +238,9 @@ fun ContactButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifi
 // les previews
 @Preview(showBackground = true)
 @Composable
-fun ProfileAndroidJuniorPreview() {
+fun ProfileElioPreview() {
     ProfilDeveloppeurTheme {
-        ProfileScreen()
+        ProfileScreen(profile = sampleProfile())
     }
 }
 
@@ -161,15 +248,6 @@ fun ProfileAndroidJuniorPreview() {
 @Composable
 fun ProfileFullstackUnavailablePreview() {
     ProfilDeveloppeurTheme {
-        ProfileCard(
-            name = "Sarah Dupont",
-            role = "Développeuse full-stack",
-            description = "5 ans d'expérience sur des applications web et mobiles.",
-            skills = listOf("React", "Node.js", "PostgreSQL", "Docker"),
-            isAvailable = false,
-            onContactClick = {},
-            onAvailabilityClick = {},
-            modifier = Modifier.fillMaxWidth().padding(24.dp)
-        )
+        ProfileScreen(profile = sampleProfileFullstack())
     }
 }
