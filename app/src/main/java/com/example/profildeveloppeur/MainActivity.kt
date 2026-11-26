@@ -48,6 +48,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material.icons.filled.Language
+import androidx.compose.material3.ButtonDefaults
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -58,6 +60,9 @@ class MainActivity : ComponentActivity() {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     ProfileScreen(
                         profile = sampleProfile(),
+                        onContactClick = { /* Plus tard : ouvrir un écran de contact */ },
+                        onPortfolioClick = { /* Plus tard : ouvrir le portfolio */ },
+                        onAvailabilityClick = { /* Plus tard : afficher les détails */ },
                         modifier = Modifier.padding(innerPadding)
                     )
                 }
@@ -151,6 +156,9 @@ fun sampleProfileFullstack(): DeveloperProfile {
 @Composable
 fun ProfileScreen(
     profile: DeveloperProfile,
+    onContactClick: () -> Unit,
+    onPortfolioClick: () -> Unit,
+    onAvailabilityClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     LazyColumn(
@@ -169,7 +177,7 @@ fun ProfileScreen(
                 description = profile.description,
                 skills = profile.skills,
                 isAvailable = profile.isAvailable,
-                onAvailabilityClick = { /* Plus tard : afficher les détails */ },
+                onAvailabilityClick = onAvailabilityClick,
                 modifier = Modifier.fillMaxWidth()
             )
         }
@@ -198,10 +206,10 @@ fun ProfileScreen(
         }
 
         item {
-            ContactButton(
-                text = "Contacter",
-                onClick = { /* Plus tard : ouvrir un écran de contact */ },
-                modifier = Modifier.fillMaxWidth()
+            Spacer(modifier = Modifier.height(8.dp))
+            ProfileActions(
+                onContactClick = onContactClick,
+                onPortfolioClick = onPortfolioClick
             )
         }
     }
@@ -483,11 +491,50 @@ fun ProjectCard(
     }
 }
 
-// Bouton d'action réutilisable
+// Bouton d'action réutilisable : icône + texte, le clic est remonté au parent
 @Composable
-fun ContactButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Button(onClick = onClick, modifier = modifier) {
+fun ActionButton(
+    text: String,
+    icon: ImageVector,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Button(
+        onClick = onClick,
+        modifier = modifier
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            modifier = Modifier.size(ButtonDefaults.IconSize)
+        )
+        Spacer(modifier = Modifier.width(8.dp))
         Text(text = text)
+    }
+}
+
+@Composable
+fun ProfileActions(
+    onContactClick: () -> Unit,
+    onPortfolioClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        ActionButton(
+            text = "Contacter",
+            icon = Icons.Default.Email,
+            onClick = onContactClick,
+            modifier = Modifier.weight(1f)
+        )
+        ActionButton(
+            text = "Portfolio",
+            icon = Icons.Default.Language,
+            onClick = onPortfolioClick,
+            modifier = Modifier.weight(1f)
+        )
     }
 }
 
@@ -496,7 +543,12 @@ fun ContactButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifi
 @Composable
 fun ProfileElioLightPreview() {
     ProfilDeveloppeurTheme(darkTheme = false) {
-        ProfileScreen(profile = sampleProfile())
+        ProfileScreen(
+            profile = sampleProfile(),
+            onContactClick = {},
+            onPortfolioClick = {},
+            onAvailabilityClick = {}
+        )
     }
 }
 
@@ -504,7 +556,12 @@ fun ProfileElioLightPreview() {
 @Composable
 fun ProfileElioDarkPreview() {
     ProfilDeveloppeurTheme(darkTheme = true) {
-        ProfileScreen(profile = sampleProfile())
+        ProfileScreen(
+            profile = sampleProfile(),
+            onContactClick = {},
+            onPortfolioClick = {},
+            onAvailabilityClick = {}
+        )
     }
 }
 
@@ -512,6 +569,11 @@ fun ProfileElioDarkPreview() {
 @Composable
 fun ProfileFullstackUnavailablePreview() {
     ProfilDeveloppeurTheme(darkTheme = false) {
-        ProfileScreen(profile = sampleProfileFullstack())
+        ProfileScreen(
+            profile = sampleProfile(),
+            onContactClick = {},
+            onPortfolioClick = {},
+            onAvailabilityClick = {}
+        )
     }
 }
