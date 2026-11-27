@@ -782,14 +782,17 @@ fun ProfileActions(
     }
 }
 
-// les previews
-@Preview(showBackground = true, name = "Profil Elio - Clair")
+// PREVIEWS
+
+// Preview 1 : recherche vide, tous les projets affichés, aucun favori
+@Preview(showBackground = true, name = "1 - Tous les projets (clair)")
 @Composable
-fun ProfileElioLightPreview() {
+fun ProfileScreenDefaultPreview() {
+    val profile = sampleProfile()
     ProfilDeveloppeurTheme(darkTheme = false) {
         ProfileScreen(
-            profile = sampleProfile(),
-            projects = sampleProfile().projects,
+            profile = profile,
+            projects = profile.projects,
             searchQuery = "",
             onSearchQueryChange = {},
             favoriteProjectIds = emptyList(),
@@ -803,18 +806,24 @@ fun ProfileElioLightPreview() {
     }
 }
 
-@Preview(showBackground = true, name = "Profil Elio - Sombre")
+// Preview 2 : recherche active, filtre favoris activé, plusieurs favoris
+@Preview(showBackground = true, name = "2 - Recherche + favoris (sombre)")
 @Composable
-fun ProfileElioDarkPreview() {
+fun ProfileScreenFilteredPreview() {
+    val profile = sampleProfile()
+    val favoriteIds = listOf(1, 2)
     ProfilDeveloppeurTheme(darkTheme = true) {
         ProfileScreen(
-            profile = sampleProfile(),
-            projects = sampleProfile().projects,
-            searchQuery = "",
+            profile = profile,
+            projects = profile.projects.filter { project ->
+                project.technologies.contains("kotlin", ignoreCase = true) &&
+                        favoriteIds.contains(project.id)
+            },
+            searchQuery = "kotlin",
             onSearchQueryChange = {},
-            favoriteProjectIds = emptyList(),
+            favoriteProjectIds = favoriteIds,
             onFavoriteClick = {},
-            showOnlyFavorites = false,
+            showOnlyFavorites = true,
             onToggleFavoriteFilter = {},
             onContactClick = {},
             onPortfolioClick = {},
@@ -823,16 +832,18 @@ fun ProfileElioDarkPreview() {
     }
 }
 
-@Preview(showBackground = true, name = "Profil Sarah - Non disponible")
+// Preview 3 : un autre profil, aucun résultat pour la recherche
+@Preview(showBackground = true, name = "3 - Autre profil, aucun résultat")
 @Composable
-fun ProfileFullstackUnavailablePreview() {
+fun ProfileScreenEmptyResultPreview() {
+    val profile = sampleProfileFullstack()
     ProfilDeveloppeurTheme(darkTheme = false) {
         ProfileScreen(
-            profile = sampleProfileFullstack(),
-            projects = sampleProfileFullstack().projects,
-            searchQuery = "",
+            profile = profile,
+            projects = emptyList(),
+            searchQuery = "swift",
             onSearchQueryChange = {},
-            favoriteProjectIds = emptyList(),
+            favoriteProjectIds = listOf(1),
             onFavoriteClick = {},
             showOnlyFavorites = false,
             onToggleFavoriteFilter = {},
