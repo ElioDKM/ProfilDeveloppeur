@@ -57,6 +57,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import androidx.compose.material.icons.filled.Search
+import kotlinx.coroutines.flow.update
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -177,6 +179,21 @@ class ProfileViewModel : ViewModel() {
         )
     )
     val uiState: StateFlow<ProfileUiState> = _uiState.asStateFlow()
+    private fun filterProjects(searchQuery: String): List<ProjectUi> {
+        return profile.projects.filter { project ->
+            project.title.contains(searchQuery, ignoreCase = true) ||
+                    project.technologies.contains(searchQuery, ignoreCase = true) ||
+                    project.description.contains(searchQuery, ignoreCase = true)
+        }
+    }
+    fun onSearchQueryChange(newValue: String) {
+        _uiState.update { currentState ->
+            currentState.copy(
+                searchQuery = newValue,
+                projects = filterProjects(newValue)
+            )
+        }
+    }
 }
 
 // CONTAINER
@@ -192,6 +209,8 @@ fun ProfileContainer(
     ProfileScreen(
         profile = uiState.profile,
         projects = uiState.projects,
+        searchQuery = uiState.searchQuery,
+        onSearchQueryChange = viewModel::onSearchQueryChange,
         onContactClick = onContactClick,
         onPortfolioClick = onPortfolioClick,
         onAvailabilityClick = onAvailabilityClick,
@@ -204,6 +223,8 @@ fun ProfileContainer(
 fun ProfileScreen(
     profile: DeveloperProfile,
     projects: List<ProjectUi>,
+    searchQuery: String,
+    onSearchQueryChange: (String) -> Unit,
     onContactClick: () -> Unit,
     onPortfolioClick: () -> Unit,
     onAvailabilityClick: () -> Unit,
@@ -244,6 +265,30 @@ fun ProfileScreen(
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onBackground
             )
+        }
+
+        item {
+            OutlinedTextField(
+                value = searchQuery,
+                onValueChange = onSearchQueryChange,
+                label = { Text(text = "Rechercher un projet") },
+                placeholder = { Text(text = "Titre, techno, description...") },
+                leadingIcon = {
+                    Icon(imageVector = Icons.Default.Search, contentDescription = null)
+                },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+
+        if (projects.isEmpty()) {
+            item {
+                Text(
+                    text = "Aucun projet ne correspond à votre recherche.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onBackground
+                )
+            }
         }
 
         items(
@@ -594,6 +639,8 @@ fun ProfileElioLightPreview() {
         ProfileScreen(
             profile = sampleProfile(),
             projects = sampleProfile().projects,
+            searchQuery = "",
+            onSearchQueryChange = {},
             onContactClick = {},
             onPortfolioClick = {},
             onAvailabilityClick = {}
@@ -608,6 +655,8 @@ fun ProfileElioDarkPreview() {
         ProfileScreen(
             profile = sampleProfile(),
             projects = sampleProfile().projects,
+            searchQuery = "",
+            onSearchQueryChange = {},
             onContactClick = {},
             onPortfolioClick = {},
             onAvailabilityClick = {}
@@ -622,6 +671,8 @@ fun ProfileFullstackUnavailablePreview() {
         ProfileScreen(
             profile = sampleProfileFullstack(),
             projects = sampleProfileFullstack().projects,
+            searchQuery = "",
+            onSearchQueryChange = {},
             onContactClick = {},
             onPortfolioClick = {},
             onAvailabilityClick = {}
