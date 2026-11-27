@@ -182,18 +182,32 @@ class ProfileViewModel : ViewModel() {
         )
     )
     val uiState: StateFlow<ProfileUiState> = _uiState.asStateFlow()
-    private fun filterProjects(searchQuery: String): List<ProjectUi> {
+    private fun filterProjects(
+        searchQuery: String,
+        showOnlyFavorites: Boolean,
+        favoriteProjectIds: List<Int>
+    ): List<ProjectUi> {
         return profile.projects.filter { project ->
-            project.title.contains(searchQuery, ignoreCase = true) ||
-                    project.technologies.contains(searchQuery, ignoreCase = true) ||
-                    project.description.contains(searchQuery, ignoreCase = true)
+            val matchesSearch =
+                project.title.contains(searchQuery, ignoreCase = true) ||
+                        project.technologies.contains(searchQuery, ignoreCase = true) ||
+                        project.description.contains(searchQuery, ignoreCase = true)
+
+            val matchesFavorite =
+                !showOnlyFavorites || favoriteProjectIds.contains(project.id)
+
+            matchesSearch && matchesFavorite
         }
     }
     fun onSearchQueryChange(newValue: String) {
         _uiState.update { currentState ->
             currentState.copy(
                 searchQuery = newValue,
-                projects = filterProjects(newValue)
+                projects = filterProjects(
+                    searchQuery = newValue,
+                    showOnlyFavorites = currentState.showOnlyFavorites,
+                    favoriteProjectIds = currentState.favoriteProjectIds
+                )
             )
         }
     }
@@ -206,7 +220,25 @@ class ProfileViewModel : ViewModel() {
                     currentState.favoriteProjectIds + projectId
                 }
             currentState.copy(
-                favoriteProjectIds = newFavoriteIds
+                favoriteProjectIds = newFavoriteIds,
+                projects = filterProjects(
+                    searchQuery = currentState.searchQuery,
+                    showOnlyFavorites = currentState.showOnlyFavorites,
+                    favoriteProjectIds = newFavoriteIds
+                )
+            )
+        }
+    }
+    fun onToggleFavoriteFilter() {
+        _uiState.update { currentState ->
+            val newShowOnlyFavorites = !currentState.showOnlyFavorites
+            currentState.copy(
+                showOnlyFavorites = newShowOnlyFavorites,
+                projects = filterProjects(
+                    searchQuery = currentState.searchQuery,
+                    showOnlyFavorites = newShowOnlyFavorites,
+                    favoriteProjectIds = currentState.favoriteProjectIds
+                )
             )
         }
     }
@@ -229,6 +261,8 @@ fun ProfileContainer(
         onSearchQueryChange = viewModel::onSearchQueryChange,
         favoriteProjectIds = uiState.favoriteProjectIds,
         onFavoriteClick = viewModel::onFavoriteClick,
+        showOnlyFavorites = uiState.showOnlyFavorites,
+        onToggleFavoriteFilter = viewModel::onToggleFavoriteFilter,
         onContactClick = onContactClick,
         onPortfolioClick = onPortfolioClick,
         onAvailabilityClick = onAvailabilityClick,
@@ -245,6 +279,8 @@ fun ProfileScreen(
     onSearchQueryChange: (String) -> Unit,
     favoriteProjectIds: List<Int>,
     onFavoriteClick: (Int) -> Unit,
+    showOnlyFavorites: Boolean,
+    onToggleFavoriteFilter: () -> Unit,
     onContactClick: () -> Unit,
     onPortfolioClick: () -> Unit,
     onAvailabilityClick: () -> Unit,
@@ -301,10 +337,44 @@ fun ProfileScreen(
             )
         }
 
+        item {
+            Button(onClick = onToggleFavoriteFilter) {
+                Icon(
+                    imageVector = if (showOnlyFavorites) {
+                        Icons.Default.Favorite
+                    } else {
+                        Icons.Default.FavoriteBorder
+                    },
+                    contentDescription = null,
+                    modifier = Modifier.size(ButtonDefaults.IconSize)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = if (showOnlyFavorites) {
+                        "Afficher tous les projets"
+                    } else {
+                        "Favoris uniquement"
+                    }
+                )
+            }
+        }
+
+        item {
+            Text(
+                text = projectCountLabel(projects.size),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onBackground
+            )
+        }
+
         if (projects.isEmpty()) {
             item {
                 Text(
-                    text = "Aucun projet ne correspond à votre recherche.",
+                    text = if (showOnlyFavorites && searchQuery.isEmpty()) {
+                        "Aucun projet en favori pour le moment."
+                    } else {
+                        "Aucun projet ne correspond à votre recherche."
+                    },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onBackground
                 )
@@ -331,6 +401,14 @@ fun ProfileScreen(
                 onPortfolioClick = onPortfolioClick
             )
         }
+    }
+}
+
+fun projectCountLabel(count: Int): String {
+    return when (count) {
+        0 -> "Aucun projet affiché"
+        1 -> "1 projet affiché"
+        else -> "$count projets affichés"
     }
 }
 
@@ -691,6 +769,8 @@ fun ProfileElioLightPreview() {
             onSearchQueryChange = {},
             favoriteProjectIds = emptyList(),
             onFavoriteClick = {},
+            showOnlyFavorites = false,
+            onToggleFavoriteFilter = {},
             onContactClick = {},
             onPortfolioClick = {},
             onAvailabilityClick = {}
@@ -709,6 +789,8 @@ fun ProfileElioDarkPreview() {
             onSearchQueryChange = {},
             favoriteProjectIds = emptyList(),
             onFavoriteClick = {},
+            showOnlyFavorites = false,
+            onToggleFavoriteFilter = {},
             onContactClick = {},
             onPortfolioClick = {},
             onAvailabilityClick = {}
@@ -727,6 +809,8 @@ fun ProfileFullstackUnavailablePreview() {
             onSearchQueryChange = {},
             favoriteProjectIds = emptyList(),
             onFavoriteClick = {},
+            showOnlyFavorites = false,
+            onToggleFavoriteFilter = {},
             onContactClick = {},
             onPortfolioClick = {},
             onAvailabilityClick = {}
