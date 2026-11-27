@@ -59,6 +59,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import androidx.compose.material.icons.filled.Search
 import kotlinx.coroutines.flow.update
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material3.IconButton
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -194,6 +197,19 @@ class ProfileViewModel : ViewModel() {
             )
         }
     }
+    fun onFavoriteClick(projectId: Int) {
+        _uiState.update { currentState ->
+            val newFavoriteIds =
+                if (currentState.favoriteProjectIds.contains(projectId)) {
+                    currentState.favoriteProjectIds - projectId
+                } else {
+                    currentState.favoriteProjectIds + projectId
+                }
+            currentState.copy(
+                favoriteProjectIds = newFavoriteIds
+            )
+        }
+    }
 }
 
 // CONTAINER
@@ -211,6 +227,8 @@ fun ProfileContainer(
         projects = uiState.projects,
         searchQuery = uiState.searchQuery,
         onSearchQueryChange = viewModel::onSearchQueryChange,
+        favoriteProjectIds = uiState.favoriteProjectIds,
+        onFavoriteClick = viewModel::onFavoriteClick,
         onContactClick = onContactClick,
         onPortfolioClick = onPortfolioClick,
         onAvailabilityClick = onAvailabilityClick,
@@ -225,6 +243,8 @@ fun ProfileScreen(
     projects: List<ProjectUi>,
     searchQuery: String,
     onSearchQueryChange: (String) -> Unit,
+    favoriteProjectIds: List<Int>,
+    onFavoriteClick: (Int) -> Unit,
     onContactClick: () -> Unit,
     onPortfolioClick: () -> Unit,
     onAvailabilityClick: () -> Unit,
@@ -295,7 +315,13 @@ fun ProfileScreen(
             items = projects,
             key = { project -> project.id }
         ) { project ->
-            ProjectCard(project = project)
+            ProjectCard(
+                project = project,
+                isFavorite = favoriteProjectIds.contains(project.id),
+                onFavoriteClick = {
+                    onFavoriteClick(project.id)
+                }
+            )
         }
 
         item {
@@ -550,10 +576,12 @@ fun ContactSection(
     }
 }
 
-// Carte réutilisable affichée pour chaque projet de la liste
+// Carte réutilisable d'un projet, avec un bouton cœur pour les favoris
 @Composable
 fun ProjectCard(
     project: ProjectUi,
+    isFavorite: Boolean,
+    onFavoriteClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Card(
@@ -564,22 +592,42 @@ fun ProjectCard(
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(
-                text = project.title,
-                style = MaterialTheme.typography.titleMedium
-            )
-            Text(
-                text = project.description,
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.padding(top = 4.dp)
-            )
-            Text(
-                text = project.technologies,
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(top = 8.dp)
-            )
+        Row(
+            modifier = Modifier.padding(16.dp),
+            verticalAlignment = Alignment.Top
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = project.title,
+                    style = MaterialTheme.typography.titleMedium
+                )
+                Text(
+                    text = project.description,
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(top = 4.dp)
+                )
+                Text(
+                    text = project.technologies,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(top = 8.dp)
+                )
+            }
+            IconButton(onClick = onFavoriteClick) {
+                Icon(
+                    imageVector = if (isFavorite) {
+                        Icons.Default.Favorite
+                    } else {
+                        Icons.Default.FavoriteBorder
+                    },
+                    contentDescription = if (isFavorite) {
+                        "Retirer ${project.title} des favoris"
+                    } else {
+                        "Ajouter ${project.title} aux favoris"
+                    },
+                    tint = MaterialTheme.colorScheme.primary
+                )
+            }
         }
     }
 }
@@ -641,6 +689,8 @@ fun ProfileElioLightPreview() {
             projects = sampleProfile().projects,
             searchQuery = "",
             onSearchQueryChange = {},
+            favoriteProjectIds = emptyList(),
+            onFavoriteClick = {},
             onContactClick = {},
             onPortfolioClick = {},
             onAvailabilityClick = {}
@@ -657,6 +707,8 @@ fun ProfileElioDarkPreview() {
             projects = sampleProfile().projects,
             searchQuery = "",
             onSearchQueryChange = {},
+            favoriteProjectIds = emptyList(),
+            onFavoriteClick = {},
             onContactClick = {},
             onPortfolioClick = {},
             onAvailabilityClick = {}
@@ -673,6 +725,8 @@ fun ProfileFullstackUnavailablePreview() {
             projects = sampleProfileFullstack().projects,
             searchQuery = "",
             onSearchQueryChange = {},
+            favoriteProjectIds = emptyList(),
+            onFavoriteClick = {},
             onContactClick = {},
             onPortfolioClick = {},
             onAvailabilityClick = {}
