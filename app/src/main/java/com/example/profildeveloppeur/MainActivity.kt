@@ -62,6 +62,12 @@ import kotlinx.coroutines.flow.update
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material3.IconButton
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -609,6 +615,7 @@ fun ContactSection(
     isAvailable: Boolean,
     modifier: Modifier = Modifier
 ) {
+    var isExpanded by rememberSaveable { mutableStateOf(false) }
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.medium,
@@ -617,7 +624,6 @@ fun ContactSection(
         )
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            // Titre de section : icône + texte sur la même ligne
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     imageVector = Icons.Default.Person,
@@ -631,25 +637,44 @@ fun ContactSection(
                 )
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
+            TextButton(onClick = { isExpanded = !isExpanded }) {
+                Text(
+                    text = if (isExpanded) {
+                        "Masquer les informations de contact"
+                    } else {
+                        "Afficher les informations de contact"
+                    }
+                )
+                Spacer(modifier = Modifier.width(4.dp))
+                Icon(
+                    imageVector = if (isExpanded) {
+                        Icons.Default.KeyboardArrowUp
+                    } else {
+                        Icons.Default.KeyboardArrowDown
+                    },
+                    contentDescription = null
+                )
+            }
 
-            ContactInfoField(
-                label = "Email",
-                value = email,
-                icon = Icons.Default.Email
-            )
-            ContactInfoField(
-                label = "Localisation",
-                value = location,
-                icon = Icons.Default.LocationOn,
-                modifier = Modifier.padding(top = 8.dp)
-            )
-            ContactInfoField(
-                label = "Disponibilité",
-                value = if (isAvailable) "Disponible pour un stage" else "Non disponible",
-                icon = Icons.Default.DateRange,
-                modifier = Modifier.padding(top = 8.dp)
-            )
+            if (isExpanded) {
+                ContactInfoField(
+                    label = "Email",
+                    value = email,
+                    icon = Icons.Default.Email
+                )
+                ContactInfoField(
+                    label = "Localisation",
+                    value = location,
+                    icon = Icons.Default.LocationOn,
+                    modifier = Modifier.padding(top = 8.dp)
+                )
+                ContactInfoField(
+                    label = "Disponibilité",
+                    value = if (isAvailable) "Disponible pour un stage" else "Non disponible",
+                    icon = Icons.Default.DateRange,
+                    modifier = Modifier.padding(top = 8.dp)
+                )
+            }
         }
     }
 }
