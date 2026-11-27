@@ -50,6 +50,13 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -58,8 +65,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             ProfilDeveloppeurTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    ProfileScreen(
-                        profile = sampleProfile(),
+                    ProfileContainer(
                         onContactClick = { /* Plus tard : ouvrir un écran de contact */ },
                         onPortfolioClick = { /* Plus tard : ouvrir le portfolio */ },
                         onAvailabilityClick = { /* Plus tard : afficher les détails */ },
@@ -161,10 +167,43 @@ data class ProfileUiState(
     val favoriteProjectIds: List<Int> = emptyList()
 )
 
+// VIEWMODEL
+class ProfileViewModel : ViewModel() {
+    private val profile: DeveloperProfile = sampleProfile()
+    private val _uiState = MutableStateFlow(
+        ProfileUiState(
+            profile = profile,
+            projects = profile.projects
+        )
+    )
+    val uiState: StateFlow<ProfileUiState> = _uiState.asStateFlow()
+}
+
+// CONTAINER
+@Composable
+fun ProfileContainer(
+    onContactClick: () -> Unit,
+    onPortfolioClick: () -> Unit,
+    onAvailabilityClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: ProfileViewModel = viewModel()
+) {
+    val uiState by viewModel.uiState.collectAsState()
+    ProfileScreen(
+        profile = uiState.profile,
+        projects = uiState.projects,
+        onContactClick = onContactClick,
+        onPortfolioClick = onPortfolioClick,
+        onAvailabilityClick = onAvailabilityClick,
+        modifier = modifier
+    )
+}
+
 // Écran principal : une seule LazyColumn qui fait défiler toutes les sections
 @Composable
 fun ProfileScreen(
     profile: DeveloperProfile,
+    projects: List<ProjectUi>,
     onContactClick: () -> Unit,
     onPortfolioClick: () -> Unit,
     onAvailabilityClick: () -> Unit,
@@ -208,7 +247,7 @@ fun ProfileScreen(
         }
 
         items(
-            items = profile.projects,
+            items = projects,
             key = { project -> project.id }
         ) { project ->
             ProjectCard(project = project)
@@ -554,6 +593,7 @@ fun ProfileElioLightPreview() {
     ProfilDeveloppeurTheme(darkTheme = false) {
         ProfileScreen(
             profile = sampleProfile(),
+            projects = sampleProfile().projects,
             onContactClick = {},
             onPortfolioClick = {},
             onAvailabilityClick = {}
@@ -567,6 +607,7 @@ fun ProfileElioDarkPreview() {
     ProfilDeveloppeurTheme(darkTheme = true) {
         ProfileScreen(
             profile = sampleProfile(),
+            projects = sampleProfile().projects,
             onContactClick = {},
             onPortfolioClick = {},
             onAvailabilityClick = {}
@@ -580,6 +621,7 @@ fun ProfileFullstackUnavailablePreview() {
     ProfilDeveloppeurTheme(darkTheme = false) {
         ProfileScreen(
             profile = sampleProfileFullstack(),
+            projects = sampleProfileFullstack().projects,
             onContactClick = {},
             onPortfolioClick = {},
             onAvailabilityClick = {}
