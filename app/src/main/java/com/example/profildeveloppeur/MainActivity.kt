@@ -152,6 +152,15 @@ fun sampleProfileFullstack(): DeveloperProfile {
     )
 }
 
+// ÉTAT UI DE L'ÉCRAN
+data class ProfileUiState(
+    val profile: DeveloperProfile,
+    val projects: List<ProjectUi> = emptyList(),
+    val searchQuery: String = "",
+    val showOnlyFavorites: Boolean = false,
+    val favoriteProjectIds: List<Int> = emptyList()
+)
+
 // Écran principal : une seule LazyColumn qui fait défiler toutes les sections
 @Composable
 fun ProfileScreen(
